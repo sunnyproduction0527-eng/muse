@@ -360,7 +360,7 @@
     .tiny-link-btn {
       margin-top: 10px;
       width: 100%;
-      padding: 7px 10px;
+      padding: 7px 8px;
       border-radius: 10px;
       border: 1px solid var(--border-hairline);
       background: var(--bg-subtle);
@@ -369,6 +369,12 @@
       font-weight: 600;
       cursor: pointer;
       text-align: center;
+    }
+
+    .tiny-link-btn.accent-tint {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
     }
 
     /* 生活感與體態靈感看板 */
@@ -664,7 +670,7 @@
       </div>
       <div class="header-meta">
         <span class="pill-btn" id="weatherBadge" onclick="loadAutoWeather()">📍 定位天氣中...</span>
-        <button class="pill-btn" onclick="openModal('settingsModal')" title="回饋語氣與同步設定">⚙️</button>
+        <button class="pill-btn" onclick="openModal('settingsModal')" title="回饋語氣與個人設定">⚙️</button>
       </div>
     </div>
   </header>
@@ -753,9 +759,9 @@
             <div class="big-num"><span id="dashActiveCal">0</span> <span style="font-size:12px; font-weight:400; color:var(--text-muted);">kcal</span></div>
             <div class="sub-caption" id="dashSleepText">睡眠 6.5 小時 · Apple 健康</div>
           </div>
-          <div style="display:flex; gap:5px; margin-top:10px;">
-            <button class="tiny-link-btn" style="margin-top:0; flex:1;" onclick="openAppleHealthApp()">健康 App ↗</button>
-            <button class="tiny-link-btn" style="margin-top:0; flex:1;" onclick="openModal('shortcutHelpModal')">捷徑同步</button>
+          <div style="display:flex; flex-direction:column; gap:5px; margin-top:10px;">
+            <button class="tiny-link-btn accent-tint" style="margin-top:0;" onclick="syncFromClipboard()">📋 貼上捷徑健康數據</button>
+            <button class="tiny-link-btn" style="margin-top:0;" onclick="openModal('shortcutHelpModal')">捷徑同步說明</button>
           </div>
         </div>
       </div>
@@ -977,7 +983,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">階段體態目標進度</div>
-          <span class="card-badge">78.3 kg → 55.0 kg</span>
+          <span class="card-badge" id="bodyGoalRangeBadge">78.3 kg → 55.0 kg</span>
         </div>
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; text-align:center; margin-bottom:12px;">
           <div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
@@ -986,7 +992,7 @@
           </div>
           <div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
             <div style="font-size:11px; color:var(--text-secondary);">體脂率</div>
-            <div style="font-size:18px; font-weight:700;" id="bodyCurrFat">35.5%</div>
+            <div style="font-size:18px; font-weight:700;" id="bodyCurrFat">38.4%</div>
           </div>
           <div style="background:var(--bg-subtle); padding:10px; border-radius:12px;">
             <div style="font-size:11px; color:var(--text-secondary);">距離目標</div>
@@ -1004,14 +1010,14 @@
       <!-- 每週 / 每月深度趨勢分析 -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">週期趨勢分析</div>
-          <div style="display:flex; gap:4px;">
-            <button class="pill-btn" id="btnRangeWeek" onclick="setBodyRange('week')">每週分析</button>
-            <button class="pill-btn" id="btnRangeMonth" onclick="setBodyRange('month')">每月分析</button>
+          <div class="card-title">每週 / 每月體態趨勢分析</div>
+          <div style="display:flex; gap:6px;">
+            <button class="pill-btn" onclick="setBodyRange('week')">每週</button>
+            <button class="pill-btn" onclick="setBodyRange('month')">每月</button>
           </div>
         </div>
-        <div id="bodyTrendChartBox" style="padding:10px 0;"></div>
-        <div id="bodyTrendSummary" style="font-size:12px; color:var(--text-secondary); background:var(--bg-subtle); padding:12px; border-radius:12px; line-height:1.55;"></div>
+        <div id="bodyTrendChartBox" style="background:var(--bg-subtle); border-radius:14px; padding:10px; margin-bottom:10px;"></div>
+        <div id="bodyTrendSummary" style="font-size:12px; color:var(--text-secondary); line-height:1.55;"></div>
       </div>
     </section>
   </main>
@@ -1024,7 +1030,7 @@
         <span>總覽</span>
       </button>
       <button class="nav-btn" data-tab="food" onclick="switchTab('food')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
         <span>飲食</span>
       </button>
       <button class="nav-btn" data-tab="water" onclick="switchTab('water')">
@@ -1032,7 +1038,7 @@
         <span>飲水</span>
       </button>
       <button class="nav-btn" data-tab="coach" onclick="switchTab('coach')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M4 9v6"/><path d="M20 9v6"/><path d="M12 6.5v11"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M4 10v4"/><path d="M20 10v4"/><path d="M7 8v8"/><path d="M17 8v8"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
         <span>教練</span>
       </button>
       <button class="nav-btn" data-tab="body" onclick="switchTab('body')">
@@ -1050,12 +1056,15 @@
         <button class="pill-btn" onclick="closeModal('settingsModal')">完成</button>
       </div>
       <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">選擇記錄飲食、飲水或運動後的彈窗回饋風格：</div>
-      <select id="personaSelect" class="select-box" onchange="updatePersonaSetting(this.value)">
+      <select id="personaSelect" class="select-box" onchange="updatePersonaSetting(this.value)" style="margin-bottom:14px;">
         <option value="mixed">🎲 混合盲盒（鼓勵 / 練習室自律 / 毒舌監督隨機）</option>
         <option value="strict">🔥 嚴格毒舌監督（犀利提醒糖分與熱量）</option>
         <option value="studio">🎧 練習室自律視角（冷靜專注、節奏感刺激）</option>
         <option value="gentle">🌿 溫柔陪伴鼓勵（正向肯定每一小步）</option>
       </select>
+      <div style="font-size:11px; color:var(--text-muted); line-height:1.5;">
+        • 系統已內建妳的健檢代謝基準（1550 kcal / 蛋白質 115g / 飲水 2300ml），並隨每日運動消耗自動回補額度。
+      </div>
     </div>
   </div>
 
@@ -1063,43 +1072,59 @@
   <div id="manualFoodModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('manualFoodModal')">
     <div class="modal-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <strong style="font-size:15px;">手動記錄餐點</strong>
+        <strong style="font-size:15px;">手動輸入餐點營養素</strong>
         <button class="pill-btn" onclick="closeModal('manualFoodModal')">取消</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <input type="text" id="mFoodName" class="input-box" placeholder="餐點名稱" />
-        <input type="number" id="mFoodCal" class="input-box" placeholder="熱量 (kcal)" />
+        <input type="text" id="mFoodName" class="input-box" placeholder="餐點名稱（例如：超商雞胸肉＋無糖豆漿）" />
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input type="number" id="mFoodCal" class="input-box" placeholder="熱量 (kcal)" />
           <input type="number" id="mFoodPro" class="input-box" placeholder="蛋白質 (g)" />
-          <input type="number" id="mFoodCarb" class="input-box" placeholder="碳水 (g)" />
+          <input type="number" id="mFoodCarb" class="input-box" placeholder="碳水化合物 (g)" />
           <input type="number" id="mFoodFat" class="input-box" placeholder="脂肪 (g)" />
-          <input type="number" id="mFoodSugar" class="input-box" placeholder="精緻糖 (g)" />
         </div>
-        <button class="btn-primary" onclick="saveManualFood()">儲存至今日飲食</button>
+        <input type="number" id="mFoodSugar" class="input-box" placeholder="精緻糖 (g，選填)" />
+        <button class="btn-primary" style="margin-top:4px;" onclick="saveManualFood()">確認加入今日飲食</button>
       </div>
     </div>
   </div>
 
-  <!-- Apple 捷徑自動同步教學彈窗 -->
+  <!-- Apple 捷徑同步教學彈窗（剪貼簿直通桌面 App 版） -->
   <div id="shortcutHelpModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('shortcutHelpModal')">
-    <div class="modal-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <strong style="font-size:15px;">Apple 健康 · 捷徑自動覆蓋同步</strong>
+    <div class="modal-panel" style="max-height:86vh;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:15px;">📱 Apple 健康 · 捷徑同步說明</strong>
         <button class="pill-btn" onclick="closeModal('shortcutHelpModal')">關閉</button>
       </div>
-      <p style="font-size:12px; color:var(--text-secondary); line-height:1.6; margin-bottom:10px;">
-        在 iPhone「捷徑」App 中讀取「活動能量、步數、睡眠」，並使用「打開 URL」開啟下列格式網址，即可自動覆蓋更新今日數據：
+
+      <p style="font-size:12px; color:var(--text-secondary); line-height:1.55; margin-bottom:10px;">
+        因為 iPhone 的「桌面 App」與 Chrome / Safari 瀏覽器各自獨立，把捷徑最後一步改成<b>「拷貝至剪貼簿」</b>，打開桌面 App 按一下就能直接把健康數據吸進來，完全不會卡在瀏覽器裡！
       </p>
-      <div style="background:var(--bg-subtle); padding:10px; border-radius:10px; font-size:11px; word-break:break-all; color:var(--text-primary); margin-bottom:12px;" id="shortcutUrlSample">
-        https://sunnyproduction0527-eng.github.io/muse/?kcal=320&steps=6800&sleep=7.0
+
+      <div style="background:var(--bg-subtle); border-radius:14px; padding:12px; font-size:12px; line-height:1.6; color:var(--text-primary); margin-bottom:10px;">
+        <div style="font-weight:700; color:var(--accent); margin-bottom:4px;">步驟 1：在「捷徑」抓取動態能量與步數</div>
+        1. 打開 iPhone <b>「捷徑」App</b> → 進入妳剛剛建好的「同步 MUSE」捷徑。<br>
+        2. 確認兩個 <b>「尋找健康樣本」</b> 動作：<br>
+        　• 第 1 個：類型選 <b>「動態能量」</b>、開始日期「是今天」、單位「千卡」、分類方式「天」。<br>
+        　• 第 2 個：類型選 <b>「Steps」</b>、開始日期「是今天」、單位「計數」、分類方式「天」。
       </div>
-      <button class="btn-primary" onclick="simulateAppleHealthSync()">立即測試模擬同步（+260 kcal / 6,420 步）</button>
+
+      <div style="background:var(--bg-subtle); border-radius:14px; padding:12px; font-size:12px; line-height:1.6; color:var(--text-primary); margin-bottom:10px;">
+        <div style="font-weight:700; color:var(--accent); margin-bottom:4px;">步驟 2：組裝文字並「拷貝至剪貼簿」</div>
+        3. 在 <b>「文字」</b> 動作裡貼上這段格式（中間不要有空格，並在等號後插入變數）：<br>
+        <div style="background:#FFFFFF; border:1px solid var(--border-hairline); padding:8px; border-radius:8px; font-size:12px; margin:6px 0; color:var(--accent); font-weight:700;">kcal=[動態能量變數]&steps=[步數變數]</div>
+        <button class="pill-btn" style="width:100%; justify-content:center; margin-bottom:6px;" onclick="copyClipboardFormat()">📋 複製文字格式（kcal=&steps=）</button>
+        4. 把原本最後一步的「打開 URL」刪掉，改加入 <b>「拷貝至剪貼簿」</b>！<br>
+        <span style="font-size:11px; color:var(--text-secondary);">✨ 執行捷徑後，回到桌面打開 MUSE 點 <b>「📋 貼上捷徑健康數據」</b> 即可秒速更新！</span>
+      </div>
+
+      <button class="btn-primary" onclick="simulateAppleHealthSync()">▶ 先點我測試模擬同步效果（+285 kcal / 6,840 步）</button>
     </div>
   </div>
 
   <script>
-    /* ==================== 1. 狀態與健檢個人化基準參數 ==================== */
-    const STORAGE_KEY = 'muse_app_v7_clean';
+    /* ==================== 1. 狀態與個人健檢基準參數（個人專屬版） ==================== */
+    const STORAGE_KEY = 'muse_personal_v1_clean';
     const todayObj = new Date();
     const currentDateStr = todayObj.toISOString().split('T')[0];
 
@@ -1108,7 +1133,7 @@
         startWeight: 78.3,
         currentWeight: 78.3,
         targetWeight: 55.0,
-        currentBodyFat: 35.5,
+        currentBodyFat: 38.4,
         baseCal: 1550,
         basePro: 115,
         baseCarb: 145,
@@ -1148,7 +1173,6 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        // 莫蘭迪靜謐藍 -> 薄荷青 -> 煙燻藕紫 柔和三色漸層
         const grad = ctx.createLinearGradient(0, 0, 512, 512);
         grad.addColorStop(0, '#4A6C88');
         grad.addColorStop(0.52, '#517A7E');
@@ -1156,12 +1180,10 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 512);
 
-        // 細緻內框光暈
         ctx.strokeStyle = 'rgba(243, 226, 186, 0.32)';
         ctx.lineWidth = 6;
         ctx.strokeRect(28, 28, 456, 456);
 
-        // 香檳金襯線字 M
         ctx.fillStyle = '#F5E4BE';
         ctx.font = 'bold 240px Georgia, "Times New Roman", serif';
         ctx.textAlign = 'center';
@@ -1225,7 +1247,7 @@
 
       if (toastTimer) clearTimeout(toastTimer);
       banner.classList.remove('show');
-      void banner.offsetWidth; // 強制觸發重繪確保每次都有平滑進場
+      void banner.offsetWidth;
 
       titleEl.textContent = title;
       bodyEl.textContent = message;
@@ -1245,21 +1267,21 @@
         food: {
           strict: ctx.isOver
             ? '熱量已經跨過今日紅線了，接下來除了白開水，廚房和外送 App 請直接關掉。'
-            : (ctx.sugar > 12 ? '這筆精緻糖有點高，肝臟和腰圍都在看著妳，下一餐澱粉減半。' : '紀錄得很誠實，記得優先把蛋白質吃滿，別讓肌肉跟著流失。'),
+            : (ctx.sugar > 12 ? '這筆精緻糖有點高，肝臟和腰圍都在看著妳，下一餐澱粉減半。' : '紀錄得很誠實，記得優先把 115g 蛋白質吃滿，別讓肌肉跟著流失。'),
           studio: '每一口攝取都會直接反映在鏡前線條與體力表現上，保持乾淨自律的節奏。',
           gentle: '有認真記錄就是最棒的開始！慢慢調整份量，身體會穩穩往輕盈方向前進。'
         },
         water: {
           strict: ctx.sugar > 5
             ? '這杯飲料的糖分已經幫妳記進飲食熱量裡了，喝完這杯請乖乖補 500ml 純水。'
-            : '喝水是最零成本的代謝加速器，距離今日 2300ml 目標又近了一步。',
+            : `喝水是最零成本的代謝加速器，距離今日 ${state.profile.baseWater}ml 目標又近了一步。`,
           studio: '練習室高強度狀態下最重視水分與電解質平衡，維持清透代謝狀態。',
           gentle: '太好了！幫身體補充水分能讓精神更集中，也幫助代謝更順暢喔。'
         },
         workout: {
           strict: '動起來才不會讓基礎代謝往下掉！已幫妳自動上調今日蛋白質與熱量額度。',
           studio: '不靠運氣、只靠每天踏實累積的訓練量，鏡子裡的輪廓正在改變。',
-          gentle: '辛苦了！每一次流汗都在幫肝臟減輕負擔，今日營養素額度已為妳同步更新。'
+          gentle: '辛苦了！每一次流汗都在幫身體提升代謝力，今日營養素額度已為妳同步更新。'
         }
       };
 
@@ -1273,7 +1295,6 @@
       const syncExCal = log.ringconn.activeCal || 0;
       const totalExCal = Math.max(manualExCal, syncExCal);
 
-      // 運動消耗回補 65% 熱量，並同步拉高蛋白質與碳水需求以保護骨骼肌
       const bonusCal = Math.round(totalExCal * 0.65);
       const bonusPro = Math.round(totalExCal / 25);
       const bonusCarb = Math.round(totalExCal / 14);
@@ -1303,7 +1324,7 @@
       return { cal, pro, carb, fat, sugar, water };
     }
 
-    /* ==================== 6. 生活感與體態靈感看板（無敏感字樣） ==================== */
+    /* ==================== 6. 生活感與體態靈感看板 ==================== */
     function buildCuratedSvgArt(title, subtitle, c1, c2) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
         <defs>
@@ -1336,7 +1357,7 @@
       { badge: 'BALANCED PLATE', quote: '「學會欣賞原型食物的風味，是對身體最溫柔的照顧。」', sub: '超模餐盤哲學 · 營養均衡', img: buildCuratedSvgArt('CLEAN NUTRITION · 12', '優質蛋白與膳食纖維', '#8A7B5A', '#5C513A') },
       { badge: 'QUIET CONFIDENCE', quote: '「真正的自律從不需要張揚，時間會替妳證明一切。」', sub: '日常節奏 · 沉穩內斂力量', img: buildCuratedSvgArt('QUIET POWER · 13', '低調累積的體能蛻變', '#4B6B78', '#314750') },
       { badge: 'POST-WORKOUT', quote: '「訓練後微喘的暢快感，是每天送給自己的最佳禮物。」', sub: '練習室揮汗時刻 · 多巴胺釋放', img: buildCuratedSvgArt('AFTER SWEAT · 14', '有氧與肌力循環達成', '#52796F', '#36524B') },
-      { badge: 'MUSE LIFESTYLE', quote: '「妳所嚮往的那種輕盈生活，正透過今天的選擇慢慢靠近。」', sub: 'MUSE 日常美學 · 成為自己的靈感', img: buildCuratedSvgArt('BECOME YOUR MUSE · 15', '55kg 理想節奏進行式', '#885E74', '#4A6C88') }
+      { badge: 'MUSE LIFESTYLE', quote: '「妳所嚮往的那種輕盈生活，正透過今天的選擇慢慢靠近。」', sub: 'MUSE 日常美學 · 成為自己的靈感', img: buildCuratedSvgArt('BECOME YOUR MUSE · 15', '理想節奏進行式', '#885E74', '#4A6C88') }
     ];
 
     function getActiveMoodList() {
@@ -1396,7 +1417,7 @@
       });
     }
 
-    /* ==================== 7. 飲食與飲品記錄（修正即時連動營養素） ==================== */
+    /* ==================== 7. 飲食與飲品記錄 ==================== */
     function handleFoodImageSelect(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -1423,7 +1444,6 @@
         return;
       }
 
-      // 智慧語意熱量與營養素推估引擎（包含說明欄加減調整）
       let cal = 480, pro = 26, carb = 52, fat = 16, sugar = 4;
       const text = desc.toLowerCase();
 
@@ -1437,7 +1457,6 @@
         cal = 310; pro = 18; carb = 38; fat = 8; sugar = 4;
       }
 
-      // 根據補充說明微調（例如：白飯吃一半、喝了兩碗湯）
       if (text.includes('飯吃一半') || text.includes('飯一半') || text.includes('少飯')) {
         cal -= 140; carb -= 32;
       }
@@ -1515,7 +1534,6 @@
       renderAll();
     }
 
-    /* 飲水與飲品同步邏輯（確保營養素同步累加並彈出回饋） */
     function selectBaseDrink(name, calPer500, sugarPer500) {
       currentBaseDrink = { name, calPer500, sugarPer500 };
       document.querySelectorAll('#drinkTypeGrid .drink-choice').forEach(btn => {
@@ -1550,7 +1568,6 @@
         sugar
       });
 
-      // 只要飲品帶有熱量或任一營養素（蛋白/碳水/脂肪/糖），立即同步寫入今日營養素攝取！
       const pro = Number(extraMacros.protein) || 0;
       const carb = Number(extraMacros.carbs) || (sugar > 0 ? sugar : 0);
       const fat = Number(extraMacros.fat) || 0;
@@ -1727,7 +1744,7 @@
       triggerAIFeedback('AI 動作診斷完成', '動作軌跡整體穩定！已為妳整理 3 點發力微調建議。');
     }
 
-    /* ==================== 9. 身體數據、週/月趨勢與 Apple 健康捷徑同步 ==================== */
+    /* ==================== 9. 身體數據、週/月趨勢與剪貼簿/URL 同步 ==================== */
     function initWeightSeed() {
       if (state.profile.weightHistory.length === 0) {
         state.profile.weightHistory.push({
@@ -1739,61 +1756,80 @@
       }
     }
 
-    function openAppleHealthApp() {
-      window.location.href = 'x-apple-health://';
-      setTimeout(() => {
-        triggerAIFeedback('Apple 健康連動', '若未自動跳轉，可點擊右側「捷徑同步」設定自動寫入數據！');
-      }, 600);
+    function applyHealthSyncString(rawText) {
+      if (!rawText) return false;
+      const clean = rawText.trim();
+      let queryPart = clean;
+      if (clean.includes('?')) {
+        queryPart = clean.split('?')[1];
+      }
+
+      const params = new URLSearchParams(queryPart);
+      const kcal = parseFloat(params.get('kcal'));
+      const steps = parseInt(params.get('steps'), 10);
+      const sleep = parseFloat(params.get('sleep'));
+      const weight = parseFloat(params.get('weight'));
+
+      let synced = [];
+      const log = ensureDayLog(currentDateStr);
+
+      if (!isNaN(kcal) && kcal >= 0) {
+        log.ringconn.activeCal = Math.round(kcal);
+        synced.push(`活動 ${Math.round(kcal)} kcal`);
+      }
+      if (!isNaN(steps) && steps >= 0) {
+        log.ringconn.steps = steps;
+        synced.push(`步數 ${steps.toLocaleString()}`);
+      }
+      if (!isNaN(sleep) && sleep > 0) {
+        log.ringconn.sleep = sleep;
+        synced.push(`睡眠 ${sleep}h`);
+      }
+      if (!isNaN(weight) && weight > 30 && weight < 200) {
+        state.profile.currentWeight = weight;
+        const idx = state.profile.weightHistory.findIndex(item => item.date === currentDateStr);
+        if (idx >= 0) state.profile.weightHistory[idx].weight = weight;
+        else state.profile.weightHistory.push({ date: currentDateStr, weight, bodyFat: state.profile.currentBodyFat });
+        synced.push(`體重 ${weight}kg`);
+      }
+
+      if (synced.length > 0) {
+        saveSafeState();
+        renderAll();
+        triggerAIFeedback('Apple 健康 · 已覆蓋同步', `成功更新：${synced.join('、')}！`);
+        return true;
+      }
+      return false;
+    }
+
+    async function syncFromClipboard() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          const ok = applyHealthSyncString(text);
+          if (!ok) {
+            triggerAIFeedback('剪貼簿無健康數據', '請先執行 iPhone「捷徑」複製健康數據後再點貼上喔！');
+          }
+        } else {
+          triggerAIFeedback('瀏覽器權限限制', '請點下方「捷徑同步說明」查看設定方式！');
+        }
+      } catch (e) {
+        triggerAIFeedback('請允許貼上權限', '跳出系統詢問時請點「允許貼上」，即可瞬間匯入健康數據！');
+      }
     }
 
     function simulateAppleHealthSync() {
-      const log = ensureDayLog(currentDateStr);
-      log.ringconn.activeCal = 260;
-      log.ringconn.steps = 6420;
-      log.ringconn.sleep = 7.0;
-      saveSafeState();
+      applyHealthSyncString('kcal=285&steps=6840&sleep=6.8');
       closeModal('shortcutHelpModal');
-      renderAll();
-      triggerAIFeedback('Apple 健康 · 同步成功', '已帶入活動 260 kcal、6,420 步與睡眠 7.0h，今日熱量額度已自動調整！');
     }
 
     function processShortcutParams() {
       try {
-        const params = new URLSearchParams(window.location.search);
-        const kcal = parseFloat(params.get('kcal'));
-        const steps = parseInt(params.get('steps'), 10);
-        const sleep = parseFloat(params.get('sleep'));
-        const weight = parseFloat(params.get('weight'));
-
-        let synced = [];
-        const log = ensureDayLog(currentDateStr);
-
-        if (!isNaN(kcal) && kcal >= 0) {
-          log.ringconn.activeCal = Math.round(kcal);
-          synced.push(`活動 ${Math.round(kcal)} kcal`);
-        }
-        if (!isNaN(steps) && steps >= 0) {
-          log.ringconn.steps = steps;
-          synced.push(`步數 ${steps.toLocaleString()}`);
-        }
-        if (!isNaN(sleep) && sleep > 0) {
-          log.ringconn.sleep = sleep;
-          synced.push(`睡眠 ${sleep}h`);
-        }
-        if (!isNaN(weight) && weight > 30 && weight < 200) {
-          state.profile.currentWeight = weight;
-          const idx = state.profile.weightHistory.findIndex(item => item.date === currentDateStr);
-          if (idx >= 0) state.profile.weightHistory[idx].weight = weight;
-          else state.profile.weightHistory.push({ date: currentDateStr, weight, bodyFat: state.profile.currentBodyFat });
-          synced.push(`體重 ${weight}kg`);
-        }
-
-        if (synced.length > 0) {
-          saveSafeState();
-          window.history.replaceState({}, document.title, window.location.pathname);
-          setTimeout(() => {
-            triggerAIFeedback('Apple 健康 · 捷徑已覆蓋同步', `已自動更新：${synced.join('、')}！`);
-          }, 500);
+        if (window.location.search) {
+          const ok = applyHealthSyncString(window.location.search);
+          if (ok) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
         }
       } catch (e) {
         console.warn('Shortcut param parse skipped:', e);
@@ -1817,7 +1853,7 @@
       document.getElementById('newFatInput').value = '';
       saveSafeState();
       renderAll();
-      triggerAIFeedback('身體數據已更新', `目前體重 ${w} kg，距離 55.0 kg 目標還差 ${(w - 55).toFixed(1)} kg！`);
+      triggerAIFeedback('身體數據已更新', `目前體重 ${w} kg，距離 55.0 kg 目標還差 ${Math.max(0, w - state.profile.targetWeight).toFixed(1)} kg！`);
     }
 
     function setBodyRange(range) {
@@ -1847,8 +1883,19 @@
 
       const diffFromStart = (state.profile.currentWeight - state.profile.startWeight).toFixed(1);
       summary.innerHTML = `<b>${bodyChartRange === 'week' ? '近 7 日' : '近 30 日'}代謝與體態摘要：</b><br>
-      • 相較初始體重（78.3 kg）變化：<b>${diffFromStart > 0 ? '+' + diffFromStart : diffFromStart} kg</b><br>
-      • 脂肪肝與肝功能改善階段目標：先減去 5%～10% 體重（約 4～8 kg），肝指數與內臟脂肪即可顯著下降。`;
+      • 相較初始基準（${state.profile.startWeight.toFixed(1)} kg）變化：<b>${diffFromStart > 0 ? '+' + diffFromStart : diffFromStart} kg</b><br>
+      • 系統提示：維持每日 115g 蛋白質與低精緻糖節奏，有助於穩步改善內臟脂肪與提升骨骼肌量。`;
+    }
+
+    function copyClipboardFormat() {
+      const template = 'kcal=&steps=';
+      const tempInput = document.createElement('input');
+      tempInput.value = template;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      triggerAIFeedback('已複製文字格式', '請到 iPhone「捷徑」的文字動作貼上，並在 kcal= 與 steps= 後插入變數！');
     }
 
     /* ==================== 10. 畫面總渲染與分頁主題切換 ==================== */
@@ -1872,7 +1919,6 @@
       const totals = calculateDayTotals(currentDateStr);
       const log = ensureDayLog(currentDateStr);
 
-      // 1. 今日總覽環形進度與營養條
       const remainCal = targets.targetCal - totals.cal;
       const pct = Math.min(1, totals.cal / (targets.targetCal || 1));
       const dashOffset = 289 - (289 * pct);
@@ -1896,7 +1942,6 @@
         ? `✨ 已依今日運動回補 +${targets.bonusCal} kcal（蛋白與碳水額度同步上調）`
         : '尚未計入運動回補額度';
 
-      // 近 7 日迷你長條
       const sparkWrap = document.getElementById('dashSparkBars');
       const days = ['日', '一', '二', '三', '四', '五', '六'];
       let sparkHtml = '';
@@ -1913,7 +1958,6 @@
       }
       sparkWrap.innerHTML = sparkHtml;
 
-      // 2. 飲水與活動雙欄卡
       const waterPct = Math.round((totals.water / targets.targetWater) * 100);
       document.getElementById('dashWaterVal').textContent = totals.water;
       document.getElementById('dashWaterTarget').textContent = targets.targetWater;
@@ -1923,7 +1967,6 @@
       document.getElementById('dashStepsText').textContent = `${(log.ringconn.steps || 0).toLocaleString()} 步`;
       document.getElementById('dashSleepText').textContent = `睡眠 ${log.ringconn.sleep || 6.5} 小時 · Apple 健康`;
 
-      // 3. 飲食分頁同步
       document.getElementById('foodTotalCal').textContent = totals.cal;
       document.getElementById('foodBonusCal').textContent = `+${targets.bonusCal}`;
       document.getElementById('foodDiffCal').textContent = remainCal >= 0 ? `剩 ${remainCal}` : `超 ${Math.abs(remainCal)}`;
@@ -1947,7 +1990,6 @@
         `).join('');
       }
 
-      // 4. 飲水分頁同步
       document.getElementById('waterPageBadge').textContent = `${totals.water} / ${targets.targetWater} ml`;
       document.getElementById('waterPageBar').style.width = `${Math.min(100, waterPct)}%`;
 
@@ -1966,7 +2008,6 @@
         `).join('');
       }
 
-      // 5. 運動歷史與身體數據
       const wHistEl = document.getElementById('workoutHistoryList');
       wHistEl.innerHTML = log.workouts.map(w => `
         <div class="log-item">
@@ -1975,8 +2016,9 @@
         </div>
       `).join('');
 
+      document.getElementById('bodyGoalRangeBadge').textContent = `${state.profile.startWeight.toFixed(1)} kg → ${state.profile.targetWeight.toFixed(1)} kg`;
       document.getElementById('bodyCurrWeight').textContent = `${state.profile.currentWeight.toFixed(1)} kg`;
-      document.getElementById('bodyCurrFat').textContent = `${state.profile.currentBodyFat.toFixed(1)}%`;
+      document.getElementById('bodyCurrFat').textContent = state.profile.currentBodyFat ? `${state.profile.currentBodyFat.toFixed(1)}%` : '--%';
       document.getElementById('bodyRemainWeight').textContent = `-${Math.max(0, state.profile.currentWeight - state.profile.targetWeight).toFixed(1)} kg`;
       renderBodyAnalytics();
     }
